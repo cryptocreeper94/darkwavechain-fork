@@ -1,0 +1,58 @@
+modules = ["nodejs-20", "web", "rust-1.85", "python-3.11", "postgresql-16"]
+run = "npm run dev"
+hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
+
+[nix]
+channel = "stable-24_05"
+packages = ["cargo", "freetype", "lcms2", "libimagequant", "libjpeg", "libtiff", "libwebp", "libxcrypt", "openjpeg", "python311", "python311Packages.numpy", "python311Packages.pillow", "python311Packages.pip", "rust-analyzer", "rustc", "tcl", "tk", "zlib"]
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[env]
+PORT = "5000"
+
+[deployment]
+deploymentTarget = "autoscale"
+build = ["npm", "run", "build"]
+run = ["node", "./dist/index.cjs"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Start application"
+
+[[workflows.workflow]]
+name = "Start application"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "npm run dev"
+waitForPort = 5000
+
+[agent]
+mockupState = "FULLSTACK"
+integrations = ["resend:1.0.0", "javascript_log_in_with_replit:2.0.0", "stripe:2.0.0", "javascript_openai_ai_integrations:2.0.0", "javascript_object_storage:2.0.0"]
+
+[userenv]
+
+[userenv.shared]
+DARKWAVE_HUB_API_URL = "https://orbitstaffing.io/api"
+TREASURY_ADDRESS = "0x212686509aec07fab9a5c3e324494e0c8094e637"
+DARKWAVE_RPC_URL = "http://localhost:3030"
+PULSE_WEBHOOK_SECRET = "97c05418d9e0caf5f786915590e7991855d7224380a2f1f6a70659828c85fce6"
+PARTNER_ACCESS_CODE = "dwc26"
+SITE_BASE_URL = "https://dwsc.io"
+PULSE_API_BASE_URL = "https://darkwavepulse.com"
+
+[objectStorage]
+defaultBucketID = "replit-objstore-74fd6bf8-9216-4c07-bca9-46f4b21dc323"
